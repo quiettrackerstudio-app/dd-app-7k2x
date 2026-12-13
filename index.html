@@ -42,7 +42,7 @@ button{cursor:pointer}
 .stat b{display:block;font-size:22px}
 .stat span{font-size:13px;color:var(--mut)}
 textarea{min-height:150px;font-size:14px}
-.toast{position:fixed;left:16px;right:16px;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;text-align:center;z-index:5}
+.toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(70px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;text-align:center;z-index:5}
 .fine{font-size:13px;color:var(--mut)}
 svg text{font:12px "Avenir Next","Segoe UI",system-ui,sans-serif;fill:var(--ink)}
 .site{cursor:pointer}
@@ -120,7 +120,7 @@ function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)
 date=today();
 function ago(a){var n=Math.round((new Date(today())-new Date(a))/864e5);return n<=0?"today":n===1?"1 day ago":n+" days ago"}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("Could not save on this device. Copy a backup from the Export tab.")}}
-function toast(m){var t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(function(){t.remove()},2600)}
+function toast(m){[].forEach.call(document.querySelectorAll(".toast"),function(x){x.remove()});var t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(function(){t.remove()},2200)}
 function num(v){var n=parseFloat(v);return isNaN(n)?null:n}
 function lastUse(){var m={};S.entries.filter(function(e){return e.site}).sort(function(a,b){return a.date<b.date?-1:1}).forEach(function(e){m[e.site]=e.date});return m}
 function nextSite(){var m=lastUse(),b=null;SITES.forEach(function(s){var d=m[s.id]||"0000";if(!b||d<b.d)b={s:s,d:d}});return b.s}
