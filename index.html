@@ -6,10 +6,10 @@
 <meta name="claude:search" content="Prototype of an offline GLP-1 companion app: log weight, injections, side effects, protein and water, see an injection-site rotation map, a weight trend chart and a doctor-visit summary. Resembles GLP-1 injection trackers and weight loss journals. Works in any browser and saves on the device.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#050d12;--surf:#111f27;--ink:#f2f8fa;--mut:#8aa4ad;--line:#223641;--acc:#2dd4e0;--accink:#04222a;--warm:#ffb84d;--body:#27454f;--coral:#ff5d73;--hero1:#0fb5c4;--hero2:#3b82f6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#050d12;--dose:#6aa8ff;--surf:#111f27;--ink:#f2f8fa;--mut:#8aa4ad;--line:#223641;--acc:#2dd4e0;--accink:#04222a;--warm:#ffb84d;--body:#27454f;--coral:#ff5d73;--hero1:#0fb5c4;--hero2:#3b82f6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07181f;--surf:#0f2630;--ink:#e8f4f6;--mut:#8fb0b9;--line:#1c3a45;--acc:#35c4d1;--accink:#06222a;--body:#1f4350;--hero1:#0b7f8a;--hero2:#1d4ed8;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#07181f;--surf:#0f2630;--ink:#e8f4f6;--mut:#8fb0b9;--line:#1c3a45;--acc:#35c4d1;--accink:#06222a;--body:#1f4350;--hero1:#0b7f8a;--hero2:#1d4ed8;color-scheme:dark}
-:root[data-theme="light"]{--bg:#eaf6f8;--surf:#fff;--ink:#0b2b3a;--mut:#5b7782;--line:#d3e6ea;--acc:#0e9aa7;--accink:#fff;--body:#cfe3e8;--coral:#ff6b7a;--hero1:#0e9aa7;--hero2:#2563eb;color-scheme:light}
+:root[data-theme="light"]{--dose:#2563eb;--bg:#eaf6f8;--surf:#fff;--ink:#0b2b3a;--mut:#5b7782;--line:#d3e6ea;--acc:#0e9aa7;--accink:#fff;--body:#cfe3e8;--coral:#ff6b7a;--hero1:#0e9aa7;--hero2:#2563eb;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:560px;margin:0 auto;padding:18px 16px 120px}
@@ -72,6 +72,33 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;min-height:1.2em
 .nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border-radius:34px;background:rgba(17,31,39,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line)}
 .nav button{border-radius:28px;padding:9px 4px}.nav button.on{background:rgba(255,255,255,.09);box-shadow:none;color:var(--acc)}
 :root[data-theme="light"] .nav{background:rgba(255,255,255,.9)}:root[data-theme="light"] .nav button.on{background:rgba(14,154,167,.12)}
+.card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 60%),var(--surf);animation:up .45s ease both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.ib{width:30px;height:30px;border-radius:10px;display:inline-grid;place-items:center;flex:none}
+.ib svg{width:18px;height:18px}
+.ibc{background:rgba(255,93,115,.16);color:var(--coral)}.iba{background:rgba(45,212,224,.16);color:var(--acc)}.ibb{background:rgba(59,130,246,.18);color:var(--dose)}.ibw{background:rgba(255,184,77,.2);color:var(--warm)}
+.kk{display:flex;align-items:center;gap:8px}
+.ar .ib{width:24px;height:24px;border-radius:8px}.ar .ib svg{width:15px;height:15px}
+label.kk{color:var(--mut)}
+.banner{border-radius:24px;padding:18px;margin:0 0 12px;color:#fff;background:radial-gradient(circle at 90% 0%,rgba(255,93,115,.55),transparent 50%),linear-gradient(135deg,#0fb5c4,#3b82f6 70%,#6d5dfc);box-shadow:0 10px 28px rgba(59,130,246,.25)}
+.banner p{margin:0;font-size:13px;opacity:.9}
+.banner h2{margin:4px 0 14px;font-size:26px;line-height:1.1;color:#fff}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.2);font-size:13px;font-weight:600;margin:0 8px 6px 0}
+.pill svg{width:15px;height:15px}
+.qa{display:flex;gap:8px;margin-top:10px}
+.qa button{flex:1;padding:11px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
+.qa button:active{transform:scale(.95)}
+.qa.w button{color:var(--acc)}.qa.p button{color:var(--coral)}
+.gp{margin-top:12px}.gp .trk{height:12px;border-radius:8px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}.gp .trk i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--hero1),var(--hero2))}
+.gl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bd{text-align:center;padding:12px 6px;border-radius:16px;border:1px solid var(--line);background:var(--bg);font-size:12px;line-height:1.25}
+.bd .ib{margin:0 auto 6px;width:38px;height:38px;border-radius:50%}.bd .ib svg{width:20px;height:20px}
+.bd.off{opacity:.4;filter:grayscale(1)}
+.bd b{display:block;font-size:12px}
+.wv{animation:wv 3.2s linear infinite}@keyframes wv{to{transform:translateX(34px)}}
+@media (prefers-reduced-motion:reduce){.wv{animation:none}}
 </style>
 </head>
 <body>
@@ -127,6 +154,32 @@ function summary(){
 function siteName(id){var s=SITES.find(function(x){return x.id===id});return s?s.n:id}
 var IC=function(p){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
 var ICON={today:IC('<path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>'),sites:IC('<circle cx="12" cy="5" r="2.5"/><path d="M7 21v-8l-2-3M17 21v-8l2-3M7 10h10M9 21v-6h6v6"/>'),trends:IC('<path d="M3 17l6-6 4 4 8-9"/>'),export:IC('<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h7M9 17h7"/>')};
+var SV=function(p){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'};
+var GI={drop:SV('<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>'),
+dumb:SV('<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>'),
+scale:SV('<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M8 10a4 3 0 0 1 8 0M12 10l2-2"/>'),
+syr:SV('<g transform="rotate(45 12 12)"><rect x="9" y="6" width="6" height="11" rx="1.5"/><path d="M12 17v4.5M8 3h8M12 3v3M9 10h3M9 13h3"/></g>'),
+flame:SV('<path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3-7-1 2-2 3-3.5 3C12.5 8 13 5 11 2 8 5 5 9 5 15c0 4.2 3 7 7 7z"/>'),
+bolt:SV('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
+target:SV('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+trophy:SV('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>'),
+star:SV('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')};
+function streak(){var set={};S.entries.forEach(function(e){set[e.date]=1});var st=0,d=new Date();if(!set[today()])d.setDate(d.getDate()-1);
+ while(set[d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())]){st++;d.setDate(d.getDate()-1)}return st}
+function badges(){var E=S.entries,W=E.filter(function(e){return e.weight}).sort(function(a,b){return a.date<b.date?-1:1}),inj=E.filter(function(e){return e.site}).length,
+ lost=W.length>1?W[0].weight-W[W.length-1].weight:0,pd=E.filter(function(e){return e.protein>=S.protT}).length,wd=E.filter(function(e){return e.water>=S.waterT}).length,st=streak();
+ return [["star","First injection",inj>=1],["syr","4 injections",inj>=4],["bolt","10 injections",inj>=10],["flame","7-day streak",st>=7],["scale","5 "+S.unit+" down",lost>=5],["trophy","10 "+S.unit+" down",lost>=10],["dumb","Protein goal x3",pd>=3],["drop","Water goal x3",wd>=3],["target","Goal reached",!!(S.goal&&W.length&&W[W.length-1].weight<=S.goal)]]}
+function banner(){var I=S.entries.filter(function(x){return x.site||x.dose}).sort(function(a,b){return a.date<b.date?-1:1}),l=I[I.length-1],cy=S.cycle||7,
+ left=l?cy-Math.max(0,Math.round((new Date(today())-new Date(l.date))/864e5)):0,g=new Date().getHours(),hi=g<12?"Good morning":g<18?"Good afternoon":"Good evening",
+ cd=l?(left>0?"Next dose in "+left+(left>1?" days":" day"):left===0?"Dose day is today":"Dose due "+(-left)+(left<-1?" days":" day")+" ago"):"Log your first injection to start the countdown",
+ nb=badges().filter(function(b){return b[2]}).length;
+ return '<div class="banner"><p>'+hi+'</p><h2>'+cd+'</h2><span class="pill">'+GI.flame+streak()+'-day streak</span><span class="pill">'+GI.trophy+nb+' badges</span></div>'}
+function quick(){var e=entry(date),mk=function(k,arr,u,c){return '<div class="qa '+c+'">'+arr.map(function(v){return '<button data-a="qa" data-k="'+k+'" data-v="'+v+'">+'+v+' '+u+'</button>'}).join("")+'</div>'};
+ return '<div class="card"><div class="kk"><span class="ib iba">'+GI.drop+'</span><b>Quick add water</b><span class="fine" style="margin-left:auto">'+(e.water||0)+' / '+S.waterT+' oz</span></div>'+mk("water",[8,16,24],"oz","w")+'<div class="kk" style="margin-top:16px"><span class="ib ibc">'+GI.dumb+'</span><b>Quick add protein</b><span class="fine" style="margin-left:auto">'+(e.protein||0)+' / '+S.protT+' g</span></div>'+mk("protein",[10,20,30],"g","p")+'</div>'}
+function goalCard(){var W=S.entries.filter(function(e){return e.weight}).sort(function(a,b){return a.date<b.date?-1:1});
+ if(!S.goal||!W.length)return '<div class="card"><div class="kk"><span class="ib iba">'+GI.target+'</span><div><b>Set a goal weight</b><br><span class="fine">Add it in Export, under Setup, to see your progress bar.</span></div></div></div>';
+ var a=W[0].weight,z=W[W.length-1].weight,t=S.goal,p=a===t?100:Math.max(0,Math.min(100,(a-z)/(a-t)*100));
+ return '<div class="card"><div class="kk"><span class="ib iba">'+GI.target+'</span><b>Goal progress</b><span style="margin-left:auto;font-weight:700;color:var(--acc)">'+Math.round(p)+'%</span></div><div class="gp"><div class="trk"><i style="width:'+p+'%"></i></div><div class="gl"><span>Start '+a+'</span><span>Now '+z+'</span><span>Goal '+t+'</span></div></div></div>'}
 function ring(p,c,l,v){var r=34,C=2*Math.PI*r;return '<div class="rg"><svg viewBox="0 0 84 84" width="84" height="84"><circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="42" cy="42" r="34" fill="none" stroke="'+c+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(C*p/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" style="font-weight:700;font-size:15px">'+Math.round(p)+'%</text></svg><b>'+l+'</b><span>'+v+'</span></div>'}
 function hero(){
  var E=S.entries.slice().sort(function(a,b){return a.date<b.date?-1:1}),I=E.filter(function(e){return e.site||e.dose}),l=I[I.length-1],W=E.filter(function(e){return e.weight}),cy=S.cycle||7,t="Log your first injection to start the countdown";
@@ -137,16 +190,25 @@ function hero(){
  return '<div class="hero"><p class="hi"><b>Dose &amp; Day</b><br>'+hi+'</p><h1>'+t+'</h1><div class="hs"><div><b>'+(W.length?W[W.length-1].weight:"-")+'</b><span>Latest '+S.unit+'</span></div><div><b>'+(W.length>1?(W[W.length-1].weight-W[0].weight).toFixed(1):"-")+'</b><span>Since start</span></div><div><b>'+st+'</b><span>Day streak</span></div></div></div><div class="card rings">'+ring(pp,"var(--acc)","Protein",(e.protein||0)+" / "+S.protT+" g")+ring(ww,"var(--coral)","Water",(e.water||0)+" / "+S.waterT+" oz")+'</div>'}
 function dstr(o){var x=new Date();x.setDate(x.getDate()-o);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())}
 function mini(v,c){var h='<div class="mb">';v.forEach(function(p){h+='<i style="height:'+Math.max(6,Math.round(Math.min(100,p)))+'%;background:'+c+'"></i>'});return h+'</div>'}
-function rings3(a,b,c){var R=[[56,a,"var(--coral)"],[44,b,"var(--acc)"],[32,c,"var(--hero2)"]],h='<svg viewBox="0 0 140 140" width="128" height="128" role="img" aria-label="Daily rings">';
- R.forEach(function(r){var C=2*Math.PI*r[0];h+='<circle cx="70" cy="70" r="'+r[0]+'" fill="none" stroke="'+r[2]+'" stroke-opacity=".2" stroke-width="10"/><circle cx="70" cy="70" r="'+r[0]+'" fill="none" stroke="'+r[2]+'" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(100,r[1])/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 70 70)"/>'});return h+'</svg>'}
+function rings3(a,b,c){var V=[[a,"var(--coral)"],[b,"var(--acc)"],[c,"var(--dose)"]],h='<svg viewBox="0 0 132 132" width="132" height="132" role="img" aria-label="Protein, water and dose-cycle vials">';
+ V.forEach(function(v,i){var x=4+i*46,y0=16,H=92,p=Math.max(0,Math.min(100,v[0])),top=y0+H-H*p/100,id="vc"+i;
+  h+='<clipPath id="'+id+'"><rect x="'+x+'" y="'+y0+'" width="34" height="'+H+'" rx="14"/></clipPath>';
+  h+='<rect x="'+(x+7)+'" y="5" width="20" height="12" rx="4" fill="'+v[1]+'" fill-opacity=".35"/>';
+  h+='<rect x="'+x+'" y="'+y0+'" width="34" height="'+H+'" rx="14" fill="'+v[1]+'" fill-opacity=".1"/>';
+  if(p>0)h+='<g clip-path="url(#'+id+')"><path class="wv" fill="'+v[1]+'" d="M'+(x-34)+' '+top.toFixed(1)+' q8.5 -5 17 0 t17 0 t17 0 t17 0 t17 0 t17 0 V'+(y0+H+2)+' H'+(x-34)+' Z"/><rect x="'+(x+6)+'" y="'+(y0+8)+'" width="4" height="'+(H-22)+'" rx="2" fill="#fff" fill-opacity=".18"/></g>';
+  h+='<rect x="'+x+'" y="'+y0+'" width="34" height="'+H+'" rx="14" fill="none" stroke="'+v[1]+'" stroke-opacity=".55" stroke-width="2"/>';
+  h+='<text x="'+(x+17)+'" y="126" text-anchor="middle" style="font-weight:700;font-size:12px;fill:'+v[1]+'">'+Math.round(p)+'%</text>'});
+ return h+'</svg>'}
 function summaryTop(){
  var E=S.entries.slice().sort(function(a,b){return a.date<b.date?-1:1}),e=entry(date),cy=S.cycle||7,I=E.filter(function(x){return x.site||x.dose}),l=I[I.length-1],pr=e.protein||0,wa=e.water||0,
  day=l?Math.max(0,Math.round((new Date(today())-new Date(l.date))/864e5)):0,wv=E.filter(function(x){return x.weight}).slice(-8).map(function(x){return x.weight}),
  lo=Math.min.apply(null,wv),hi=Math.max.apply(null,wv),wb=wv.map(function(v){return 20+(v-lo)/((hi-lo)||1)*80}),
  pd=[6,5,4,3,2,1,0].map(function(o){return entry(dstr(o)).protein||0}),pa=Math.round(pd.reduce(function(s,v){return s+v},0)/7),nx=nextSite(),left=cy-day;
- var h='<p class="brand">Dose &amp; Day</p><div class="top"><h1>Summary</h1><div class="av">'+ICON.today+'</div></div>';
- h+='<div class="card ar"><div>'+rings3(pr/S.protT*100,wa/S.waterT*100,l?day/cy*100:0)+'</div><div style="flex:1"><div class="k">Protein</div><div class="big" style="color:var(--coral)">'+pr+'/'+S.protT+' <small>G</small></div><div class="k">Water</div><div class="big" style="color:var(--acc)">'+wa+'/'+S.waterT+' <small>OZ</small></div><div class="k">Dose cycle</div><div class="big" style="color:var(--hero2)">'+(l?(left>0?left+' <small>DAYS LEFT</small>':left===0?'<small>DUE TODAY</small>':'<small>'+(-left)+' DAYS LATE</small>'):'<small>NO DOSE YET</small>')+'</div></div></div>';
- h+='<div class="sec"><div class="card"><div class="lbl">Weight<span class="chev" data-a="tab" data-id="trends">&rsaquo;</span></div><p class="fine" style="margin:6px 0 2px">Latest</p><div class="big" style="color:var(--acc)">'+(wv.length?wv[wv.length-1]+' <small>'+S.unit.toUpperCase()+'</small>':'-')+'</div>'+(wv.length>1?mini(wb,'var(--acc)'):'<p class="fine">Log weight on two days to see bars.</p>')+'</div><div class="card"><div class="lbl">Protein<span class="chev" data-a="tab" data-id="trends">&rsaquo;</span></div><p class="fine" style="margin:6px 0 2px">7-day average</p><div class="big" style="color:var(--coral)">'+pa+' <small>G</small></div>'+mini(pd.map(function(v){return v/S.protT*100}),'var(--coral)')+'</div></div>';
+ var h='<p class="brand">Dose &amp; Day</p><div class="top"><h1>Summary</h1><div class="av">'+ICON.today+'</div></div>';h+=banner();
+ h+='<div class="card ar"><div>'+rings3(pr/S.protT*100,wa/S.waterT*100,l?day/cy*100:0)+'</div><div style="flex:1"><div class="k kk"><span class="ib ibc">'+GI.dumb+'</span>Protein</div><div class="big" style="color:var(--coral)">'+pr+'/'+S.protT+' <small>G</small></div><div class="k kk"><span class="ib iba">'+GI.drop+'</span>Water</div><div class="big" style="color:var(--acc)">'+wa+'/'+S.waterT+' <small>OZ</small></div><div class="k kk"><span class="ib ibb">'+GI.syr+'</span>Dose cycle</div><div class="big" style="color:var(--dose)">'+(l?(left>0?left+' <small>DAYS LEFT</small>':left===0?'<small>DUE TODAY</small>':'<small>'+(-left)+' DAYS LATE</small>'):'<small>NO DOSE YET</small>')+'</div></div></div>';
+ h+=quick();
+ h+='<div class="sec"><div class="card"><div class="lbl"><span class="kk"><span class="ib iba">'+GI.scale+'</span>Weight</span><span class="chev" data-a="tab" data-id="trends">&rsaquo;</span></div><p class="fine" style="margin:6px 0 2px">Latest</p><div class="big" style="color:var(--acc)">'+(wv.length?wv[wv.length-1]+' <small>'+S.unit.toUpperCase()+'</small>':'-')+'</div>'+(wv.length>1?mini(wb,'var(--acc)'):'<p class="fine">Log weight on two days to see bars.</p>')+'</div><div class="card"><div class="lbl"><span class="kk"><span class="ib ibc">'+GI.dumb+'</span>Protein</span><span class="chev" data-a="tab" data-id="trends">&rsaquo;</span></div><p class="fine" style="margin:6px 0 2px">7-day average</p><div class="big" style="color:var(--coral)">'+pa+' <small>G</small></div>'+mini(pd.map(function(v){return v/S.protT*100}),'var(--coral)')+'</div></div>';
+ h+=goalCard();
  h+='<div class="promo" data-a="tab" data-id="sites"><span class="fine" style="color:#7ff0f7">Injection rotation</span><h2 style="font-size:24px;margin:2px 0 4px;color:#fff">'+nx.n+'</h2><small style="opacity:.85">Next suggested site. Tap to open your map.</small></div>';
  return h}
 function banners(){var h="",w=' style="border-color:var(--warm)"';
@@ -154,7 +216,7 @@ function banners(){var h="",w=' style="border-color:var(--warm)"';
  else if(S.entries.length&&(!S.lastBackup||(new Date(today())-new Date(S.lastBackup))/864e5>21))h+='<div class="card"'+w+'><b>Time for a backup</b><br><span class="fine">Last backup: '+(S.lastBackup?ago(S.lastBackup):"never")+'. A backup protects your entries if your browser data is cleared.</span><button class="btn ghost" data-a="tab" data-id="export">Go to backup</button></div>';
  if(location.protocol==="file:"&&/iPhone|iPad/.test(navigator.userAgent))h+='<div class="card"'+w+'><span class="fine"><b>iPhone tip:</b> opened from the Files app, this page may not keep your entries. Use the web link in your Start Here guide, then tap Share and Add to Home Screen.</span></div>';
  return h}
-function sampleData(){var o=[],d=new Date(today()),fx=[["Nausea"],["Fatigue"],[],["Constipation"],[],["Nausea","Low appetite"],[],[]];
+function sampleData(){var o=[],d=new Date(),fx=[["Nausea"],["Fatigue"],[],["Constipation"],[],["Nausea","Low appetite"],[],[]];
  for(var i=7;i>=0;i--){var x=new Date(d);x.setDate(d.getDate()-i*7);var ds=x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
   o.push({date:ds,weight:+(214-(7-i)*1.6).toFixed(1),protein:80+((i*7)%30),water:48+((i*5)%20),fx:fx[7-i],med:"Sample medication",dose:i>3?"0.25 mg":"0.5 mg",site:SITES[(7-i)%8].id,note:i===4?"Dose increased":"",energy:2+(i%4)})}
  return o}
@@ -167,9 +229,9 @@ function render(){
   var e=entry(date),nx=nextSite(),site=pick||e.site||nx.id,inj=!!(pick||e.site||e.dose);
   h+=summaryTop()+banners();
   h+='<h2>Log</h2><div class="card"><label for="d" style="margin-top:0">Date</label><input type="date" id="d" value="'+date+'">';
-  h+='<div class="row"><div><label for="w">Weight ('+S.unit+')</label><input id="w" type="number" inputmode="decimal" step="0.1" value="'+esc(e.weight)+'"></div><div><label for="p">Protein (g)</label><input id="p" type="number" inputmode="numeric" value="'+esc(e.protein)+'"></div></div>';
+  h+='<div class="row"><div><label for="w" class="kk"><span class="ib iba">'+GI.scale+'</span>Weight ('+S.unit+')</label><input id="w" type="number" inputmode="decimal" step="0.1" value="'+esc(e.weight)+'"></div><div><label for="p" class="kk"><span class="ib ibc">'+GI.dumb+'</span>Protein (g)</label><input id="p" type="number" inputmode="numeric" value="'+esc(e.protein)+'"></div></div>';
   var pp=Math.min(100,(e.protein||0)/S.protT*100),ww=Math.min(100,(e.water||0)/S.waterT*100);
-  h+='<div class="bar"><i style="width:'+pp+'%"></i></div><label for="h" style="margin-top:0">Water (oz)</label><input id="h" type="number" inputmode="numeric" value="'+esc(e.water)+'"><div class="bar w" style="margin-top:8px"><i style="width:'+ww+'%"></i></div>';
+  h+='<div class="bar"><i style="width:'+pp+'%"></i></div><label for="h" class="kk" style="margin-top:0"><span class="ib iba">'+GI.drop+'</span>Water (oz)</label><input id="h" type="number" inputmode="numeric" value="'+esc(e.water)+'"><div class="bar w" style="margin-top:8px"><i style="width:'+ww+'%"></i></div>';
   h+='<label><input type="checkbox" id="inj" style="width:auto;margin-right:8px"'+(inj?" checked":"")+'>Injection today</label>';
   h+='<div id="injf" class="'+(inj?"":"hide")+'"><div class="row"><div><label for="med">Medication</label><input id="med" value="'+esc(e.med)+'" placeholder="As prescribed"></div><div><label for="dose">Dose</label><input id="dose" value="'+esc(e.dose)+'" placeholder="e.g. 0.5 mg"></div></div><label for="site">Site (next suggested: '+nx.n+')</label><select id="site">'+SITES.map(function(s){return '<option value="'+s.id+'"'+(s.id===site?" selected":"")+'>'+s.n+'</option>'}).join("")+'</select></div>';
   h+='<label>Side effects</label><div class="chips">'+FX.map(function(f){return '<button type="button" class="chip'+((e.fx||[]).indexOf(f)>-1?" on":"")+'" data-a="fx" data-fx="'+f+'">'+f+'</button>'}).join("")+'</div>';
@@ -187,11 +249,12 @@ function render(){
   h+='<h1>Trends</h1><p class="sub">Your weight over time.</p><div class="card">';
   if(W2.length){var f0=W2[0],l0=W2[W2.length-1];h+='<div class="stat"><div><b>'+l0.weight+'</b><span>Latest ('+S.unit+')</span></div><div><b>'+(l0.weight-f0.weight).toFixed(1)+'</b><span>Change since start</span></div><div><b>'+S.entries.filter(function(e){return e.site}).length+'</b><span>Injections logged</span></div></div>'}
   h+=chart()+'</div>';
+  h+=goalCard()+'<h2>Milestones</h2><div class="card"><div class="badges">'+badges().map(function(b){return '<div class="bd'+(b[2]?'':' off')+'"><span class="ib ibw">'+GI[b[0]]+'</span><b>'+b[1]+'</b></div>'}).join("")+'</div></div>';
   var c={};S.entries.forEach(function(e){(e.fx||[]).forEach(function(f){c[f]=(c[f]||0)+1})});var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]}),mx=c[ks[0]]||1;
   if(ks.length)h+='<h2>Side effects logged</h2><div class="card">'+ks.map(function(k){return '<div class="fxr"><span>'+k+'</span><i style="width:'+Math.max(8,Math.round(c[k]/mx*100))+'px"></i><b>'+c[k]+'</b></div>'}).join("")+'</div>'}
  if(view==="export"){
   h+='<h1>Export</h1><p class="sub">Summary for your next appointment, plus backup and setup.</p><div class="card"><textarea id="sum" readonly>'+esc(summary())+'</textarea><button class="btn" data-a="copy" data-id="sum">Copy summary</button></div>';
-  h+='<h2>Setup</h2><div class="card"><div class="row"><div><label for="unit" style="margin-top:0">Weight unit</label><select id="unit"><option'+(S.unit==="lb"?" selected":"")+'>lb</option><option'+(S.unit==="kg"?" selected":"")+'>kg</option></select></div><div><label for="cy" style="margin-top:0">Dose every (days)</label><input id="cy" type="number" value="'+(S.cycle||7)+'"></div></div><div class="row"><div><label for="pt">Protein target (g)</label><input id="pt" type="number" value="'+S.protT+'"></div><div><label for="wt">Water target (oz)</label><input id="wt" type="number" value="'+S.waterT+'"></div></div><label for="th">Appearance</label><select id="th"><option value="dark"'+(S.theme!=="light"?" selected":"")+'>Dark</option><option value="light"'+(S.theme==="light"?" selected":"")+'>Light</option></select><p class="fine">Ask your care team what targets suit you.</p></div>';
+  h+='<h2>Setup</h2><div class="card"><div class="row"><div><label for="unit" style="margin-top:0">Weight unit</label><select id="unit"><option'+(S.unit==="lb"?" selected":"")+'>lb</option><option'+(S.unit==="kg"?" selected":"")+'>kg</option></select></div><div><label for="cy" style="margin-top:0">Dose every (days)</label><input id="cy" type="number" value="'+(S.cycle||7)+'"></div></div><div class="row"><div><label for="pt">Protein target (g)</label><input id="pt" type="number" value="'+S.protT+'"></div><div><label for="wt">Water target (oz)</label><input id="wt" type="number" value="'+S.waterT+'"></div></div><label for="gw">Goal weight ('+S.unit+')</label><input id="gw" type="number" step="0.1" inputmode="decimal" value="'+(S.goal||"")+'"><label for="th">Appearance</label><select id="th"><option value="dark"'+(S.theme!=="light"?" selected":"")+'>Dark</option><option value="light"'+(S.theme==="light"?" selected":"")+'>Light</option></select><p class="fine">Ask your care team what targets suit you.</p></div>';
   h+='<h2>Backup</h2><div class="card"><p class="fine" style="margin-top:0">Last backup: '+(S.lastBackup?ago(S.lastBackup):"never")+'</p><button class="btn ghost" data-a="bk" style="margin-top:0">Show backup text</button><textarea id="bk" class="hide" placeholder="Paste backup text here to restore"></textarea><button class="btn ghost hide" id="rs" data-a="restore">Restore from pasted text</button></div>';
   h+='<h2>Sample data</h2><div class="card"><p class="fine" style="margin-top:0">Fills the app with made-up entries so you can see every screen. Your own entries are kept and restored when you switch back.</p>'+(S.sample?'<button class="btn ghost" data-a="unsample" style="margin-top:0">Switch back to my data</button>':'<button class="btn ghost" data-a="sample" style="margin-top:0">Load sample data</button>')+'</div><p class="fine">Dose &amp; Day is a personal logging tool. It does not give medical advice. Talk to your doctor or pharmacist about your medication.</p>'}
  $("#app").innerHTML=h}
@@ -208,8 +271,9 @@ document.addEventListener("click",function(ev){
   S.entries=S.entries.filter(function(x){return x.date!==e.date}).concat(e);date=e.date;pick=null;save();render();toast("Entry saved")}
  if(a==="copy"){var t=$("#"+id);t.select();try{navigator.clipboard.writeText(t.value).then(function(){toast("Summary copied")},function(){document.execCommand("copy");toast("Summary copied")})}catch(x){document.execCommand("copy");toast("Summary copied")}}
  if(a==="bk"){var k=$("#bk");S.lastBackup=today();save();k.value=JSON.stringify(S);k.classList.remove("hide");$("#rs").classList.remove("hide");k.select();toast("Copy this text and keep it somewhere safe")}
- if(a==="sample"){if(!S.sample){S.real=S.entries;S.realUnit=S.unit}S.sample=true;S.unit="lb";S.entries=sampleData();save();view="today";render();window.scrollTo(0,0)}
- if(a==="unsample"){S.entries=S.real||[];S.unit=S.realUnit||S.unit;S.sample=false;delete S.real;delete S.realUnit;save();render();window.scrollTo(0,0)}
+ if(a==="qa"){var q=Object.assign({},entry(date));q.date=date;q[b.dataset.k]=(q[b.dataset.k]||0)+Number(b.dataset.v);S.entries=S.entries.filter(function(x){return x.date!==date}).concat(q);save();render();toast("Added "+b.dataset.v+(b.dataset.k==="water"?" oz of water":" g of protein"))}
+ if(a==="sample"){if(!S.sample){S.real=S.entries;S.realUnit=S.unit;S.realGoal=S.goal}S.sample=true;S.unit="lb";S.goal=192;S.entries=sampleData();save();view="today";render();window.scrollTo(0,0)}
+ if(a==="unsample"){S.entries=S.real||[];S.unit=S.realUnit||S.unit;S.goal=S.realGoal;S.sample=false;delete S.real;delete S.realUnit;delete S.realGoal;save();render();window.scrollTo(0,0)}
  if(a==="restore"){try{var o=JSON.parse($("#bk").value);if(!o.entries)throw 0;S=Object.assign(S,o);save();render();toast("Backup restored")}catch(x){toast("That text is not a valid backup")}}
 });
 document.addEventListener("change",function(ev){
@@ -217,6 +281,7 @@ document.addEventListener("change",function(ev){
  if(t.id==="d"){date=t.value||today();pick=null;render()}
  if(t.id==="inj")$("#injf").classList.toggle("hide",!t.checked);
  if(t.id==="unit"){S.unit=t.value;save()}
+ if(t.id==="gw"){S.goal=num(t.value);save()}
  if(t.id==="cy"){S.cycle=num(t.value)||7;save()}
  if(t.id==="th"){S.theme=t.value;save();render()}
  if(t.id==="pt"){S.protT=num(t.value)||100;save()}
